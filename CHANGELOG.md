@@ -2,6 +2,18 @@
 
 All four packages are released together under one version.
 
+## 1.0.0-rc.12
+
+### @vunset/vue
+
+- `ComboboxRoot` with `multiple` takes `keep-search`, which keeps the typed
+  search after each choice so several matches of one search can be picked. It
+  clears when the popup closes.
+
+### @vunset/ui
+
+- FormCombobox takes `keep-search`, as `ComboboxRoot` does.
+
 ## 1.0.0-rc.11
 
 ### @vunset/vue
