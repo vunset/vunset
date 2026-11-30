@@ -37,6 +37,8 @@ const props = withDefaults(
     flatten?: number;
     /** Whether choosing an option closes the popup. Defaults to on for a single select. */
     closeOnSelect?: boolean;
+    /** With `multiple`, keeps what was typed after each choice, so a search can pick several matches. Cleared when the popup closes. */
+    keepSearch?: boolean;
     /** Ignores interaction. Inside a `FieldRoot`, follows the field. */
     disabled?: boolean;
     /** Opens no popup and changes nothing, but stays focusable. */
@@ -122,6 +124,7 @@ const api = useListbox({
   clearable: toRef(() => props.clearable),
   flatten: toRef(() => props.flatten),
   closeOnSelect: toRef(() => props.closeOnSelect),
+  keepSearch: toRef(() => props.keepSearch),
   disabled: toRef(() => props.disabled),
   readOnly: toRef(() => props.readOnly),
   required: toRef(() => props.required),

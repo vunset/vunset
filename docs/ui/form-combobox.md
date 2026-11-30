@@ -40,7 +40,8 @@ With `multiple`, `v-model` is an array, and each choice shows as a chip with a
 remove button. <kbd>Backspace</kbd> in an empty input removes the last one.
 
 The placeholder disappears once there's a chip, and the input shrinks to fit
-next to them. Add `show-placeholder` to keep it.
+next to them. Add `show-placeholder` to keep it. Each choice clears the search;
+add `keep-search` to keep it until the popup closes.
 
 ::: preview ui/form-combobox/Multiple
 :::

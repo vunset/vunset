@@ -211,6 +211,8 @@ export interface UseListboxOptions extends UsePositioningOptions {
   creatable?: MaybeRefOrGetter<boolean | ((query: string) => boolean)>;
   /** Whether choosing an option closes the popup. Defaults to on for a single select. */
   closeOnSelect?: MaybeRefOrGetter<boolean | undefined>;
+  /** Keeps the typed search after a choice in a multiple combobox, until the popup closes. */
+  keepSearch?: MaybeRefOrGetter<boolean>;
   loop?: MaybeRefOrGetter<boolean>;
   /** Place the popup so the chosen option sits on top of the trigger */
   alignWithTrigger?: MaybeRefOrGetter<boolean>;
@@ -740,7 +742,7 @@ export function useListbox(options: UseListboxOptions = {}): UseListboxReturn {
 
     toggle(option.value);
 
-    if (combobox()) resetInput();
+    if (combobox() && !(multiple() && toValue(options.keepSearch))) resetInput();
   }
 
   function resetInput() {

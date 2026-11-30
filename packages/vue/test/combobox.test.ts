@@ -278,6 +278,20 @@ describe('Combobox', () => {
       expect(w.emitted('update:modelValue')).toEqual([[['svelte']]]);
     });
 
+    it('keeps the search after a choice with keep-search, until the popup closes', async () => {
+      const w = mountCombobox({ multiple: true, keepSearch: true });
+      await type('s');
+      key(input(), 'Enter');
+      await settle();
+
+      expect(input().value).toBe('s');
+      expect(w.emitted('update:modelValue')).toEqual([[['svelte']]]);
+
+      key(input(), 'Escape');
+      await settle();
+      expect(input().value).toBe('');
+    });
+
     it('removes a chip by its button', async () => {
       const w = mountCombobox({ multiple: true, defaultValue: ['vue', 'solid'] });
       await nextTick();

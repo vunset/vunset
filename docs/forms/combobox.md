@@ -90,7 +90,9 @@ disabled option can't be chosen, and the arrow keys skip it.
 
 With `multiple`, choices become chips beside the input, and `v-model` is an
 array. `flatten` limits how many chips show, with a count for the rest.
-Backspace in an empty input removes the last chip.
+Backspace in an empty input removes the last chip. Each choice clears the
+search; `keep-search` keeps it until the popup closes, to pick several matches
+of one search.
 
 ::: preview combobox/Multiple
 :::

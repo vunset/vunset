@@ -62,6 +62,8 @@ const props = withDefaults(
     flatten?: number;
     /** Whether choosing an option closes the popup. Defaults to on for a single combobox. */
     closeOnSelect?: boolean;
+    /** With `multiple`, keeps what was typed after each choice, so a search can pick several matches. Cleared when the popup closes. */
+    keepSearch?: boolean;
     open?: boolean;
     loop?: boolean;
     /** Renders only the options near the scroll position, for long flat lists. Needs `maxHeight`. */
