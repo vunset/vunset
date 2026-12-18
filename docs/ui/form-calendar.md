@@ -77,6 +77,9 @@ A typical filter for a report, sending dates to a server:
   `.safe` writes yesterday instead.
 - `preset` fills an empty model with a preset's days, here the last 30.
 - `max-today` rules out the future.
+- `utc` takes today from UTC, for `max-today` and the presets. Use it instead of
+  `.safe` when the server's days are UTC: it also works west of Greenwich, where
+  UTC is already on tomorrow.
 
 ::: preview ui/form-calendar/Filter
 :::

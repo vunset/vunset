@@ -180,6 +180,11 @@ in the same month of the same year.
 
 `(date: DateLike) => boolean`: whether it's today, or a Saturday or Sunday.
 
+### utcToday
+
+`(now?: DateLike) => Date`: the day it is in UTC, as local midnight, so
+`formatISO(utcToday())` is the UTC date.
+
 ### isWithin
 
 `(date: DateLike, min?: DateLike | null, max?: DateLike | null) => boolean`:

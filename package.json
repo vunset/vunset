@@ -13,7 +13,7 @@
   ],
   "scripts": {
     "dev": "vitepress dev docs",
-    "build": "vitepress build docs",
+    "build": "NODE_OPTIONS=--max-old-space-size=8192 vitepress build docs",
     "build:lib": "npm run build --workspaces",
     "test": "vitest run",
     "test:watch": "vitest",

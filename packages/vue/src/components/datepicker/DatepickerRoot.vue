@@ -67,6 +67,8 @@ const props = withDefaults(
     max?: DateInput;
     /** Nothing after today can be picked; the earlier of the two with `max`. */
     maxToday?: boolean;
+    /** Today is the UTC day rather than the local one, for `maxToday`, the presets and the marked day. */
+    utc?: boolean;
     /** Individual days to rule out. */
     disabledDates?: DateInput[];
     /** Rules out days a list cannot express — every weekend, every holiday. */
@@ -113,6 +115,7 @@ const props = withDefaults(
     firstDayOfWeek: undefined,
     fixedWeeks: true,
     maxToday: false,
+    utc: false,
     includeToday: false,
     open: undefined,
     closeOnSelect: undefined,
@@ -156,6 +159,7 @@ const calendar = useCalendar({
   min: () => props.min,
   max: () => props.max,
   maxToday: () => props.maxToday,
+  utc: () => props.utc,
   disabledDates: () => props.disabledDates,
   isDateDisabled: props.isDateDisabled,
   firstDayOfWeek: () => props.firstDayOfWeek,
@@ -185,9 +189,10 @@ function isComplete(value: CalendarValue): boolean {
   return value !== null && !(Array.isArray(value) && value.length === 0);
 }
 
-// A range left with one end is closed onto that day.
+// Opened, it catches up with the day; closed, a range left with one end ends on that day.
 watch(popover.open, (open) => {
-  if (!open) calendar.completeRange();
+  if (open) calendar.refreshToday();
+  else calendar.completeRange();
 });
 
 const locked = () => calendar.state.value.disabled || calendar.state.value.readOnly;

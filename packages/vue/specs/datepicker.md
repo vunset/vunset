@@ -92,6 +92,10 @@ Its slot receives the dates and the text, to write it another way.
 
 - `max-today` rules out every day after today, as `max` set to today would.
   Given both, the earlier of the two wins.
+- With `utc`, today is the UTC day, ahead of the local one or behind it, for
+  `max-today`, the presets and the day marked as today.
+- Today is read again when the popup opens, so a page left open past midnight
+  offers the new day. A value already picked stays as it is.
 
 ## Datepicker: presets
 

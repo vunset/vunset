@@ -87,8 +87,8 @@ To write it another way, use its slot, which gets `dates` and `text`.
 
 ## The model
 
-`v-model`, its modifiers (`.iso`, `.safe`, `.optional`), `preset` and
-`max-today` work exactly as on [Calendar](/forms/calendar#the-model):
+`v-model`, its modifiers (`.iso`, `.safe`, `.optional`), `preset`, `max-today`
+and `utc` work exactly as on [Calendar](/forms/calendar#the-model):
 
 ```vue
 <DatepickerRoot v-model.iso="period" mode="range" preset="last-30" presets="base" max-today>

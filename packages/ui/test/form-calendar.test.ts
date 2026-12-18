@@ -54,6 +54,16 @@ describe('FormCalendar', () => {
     expect(hidden()).toEqual(['2026-09-12']);
   });
 
+  it('passes utc to the calendar', async () => {
+    vi.spyOn(Date.prototype, 'getUTCDate').mockImplementation(function (this: Date) {
+      return this.getDate() + 1;
+    });
+    const w = mountCalendar({ modelValue: null, modelModifiers: { iso: true }, preset: 'today', maxToday: true, utc: true });
+    await nextTick();
+    expect(w.emitted('update:modelValue')?.[0]).toEqual(['2026-09-24']);
+    vi.restoreAllMocks();
+  });
+
   it('passes max-today, preset and v-model.iso to the calendar', async () => {
     const w = mountCalendar({ mode: 'range', maxToday: true, preset: 'last-7', modelValue: [], modelModifiers: { iso: true } });
     await nextTick();
@@ -174,6 +184,16 @@ describe('FormDatepicker', () => {
     trigger().click();
     await settle();
     expect(presets()).toEqual(['Last 7 Days']);
+  });
+
+  it('passes utc to the calendar', async () => {
+    vi.spyOn(Date.prototype, 'getUTCDate').mockImplementation(function (this: Date) {
+      return this.getDate() + 1;
+    });
+    const w = mountDatepicker({ modelValue: null, modelModifiers: { iso: true }, preset: 'today', maxToday: true, utc: true });
+    await nextTick();
+    expect(w.emitted('update:modelValue')?.[0]).toEqual(['2026-09-24']);
+    vi.restoreAllMocks();
   });
 
   it('passes v-model modifiers, max-today and a starting preset through', async () => {

@@ -2,6 +2,24 @@
 
 All four packages are released together under one version.
 
+## 1.0.0-rc.13
+
+### @vunset/utils
+
+- `utcToday` gives the day it is in UTC.
+
+### @vunset/vue
+
+- `CalendarRoot` and `DatepickerRoot` take `utc`, which takes today from UTC for
+  `max-today`, the presets and the marked day. West of Greenwich, the new UTC day
+  could not be picked until local midnight.
+- A datepicker left mounted past midnight offers the new day when opened.
+  Before, `max-today` kept the day it was mounted on.
+
+### @vunset/ui
+
+- FormCalendar and FormDatepicker take `utc`, as `CalendarRoot` does.
+
 ## 1.0.0-rc.12
 
 ### @vunset/vue

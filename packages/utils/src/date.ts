@@ -128,6 +128,12 @@ export function isToday(date: DateLike): boolean {
   return isSameDay(date, new Date());
 }
 
+/** The day it is in UTC, as local midnight, so every helper here reads it as that day. */
+export function utcToday(now: DateLike = new Date()): Date {
+  const instant = read(now);
+  return new Date(instant.getUTCFullYear(), instant.getUTCMonth(), instant.getUTCDate());
+}
+
 export function isWeekend(date: DateLike): boolean {
   const day = read(date).getDay();
   return day === 0 || day === 6;

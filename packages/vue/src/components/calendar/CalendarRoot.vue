@@ -36,6 +36,8 @@ const props = withDefaults(
     max?: DateInput;
     /** Nothing after today can be picked; the earlier of the two with `max`. */
     maxToday?: boolean;
+    /** Today is the UTC day rather than the local one, for `maxToday`, the presets and the marked day. */
+    utc?: boolean;
     /** Individual days to rule out. */
     disabledDates?: DateInput[];
     /** Rules out days a list cannot express — every weekend, every holiday. */
@@ -72,6 +74,7 @@ const props = withDefaults(
     firstDayOfWeek: undefined,
     fixedWeeks: false,
     maxToday: false,
+    utc: false,
     includeToday: false,
     disabled: false,
     readOnly: false,
@@ -96,6 +99,7 @@ const api = useCalendar({
   min: () => props.min,
   max: () => props.max,
   maxToday: () => props.maxToday,
+  utc: () => props.utc,
   disabledDates: () => props.disabledDates,
   isDateDisabled: props.isDateDisabled,
   firstDayOfWeek: () => props.firstDayOfWeek,

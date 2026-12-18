@@ -35,6 +35,8 @@ const props = withDefaults(
     max?: DateInput;
     /** Nothing after today can be picked. */
     maxToday?: boolean;
+    /** Today is the UTC day rather than the local one, for `maxToday`, the presets and the marked day. */
+    utc?: boolean;
     disabledDates?: DateInput[];
     /** Rules out days a list cannot express — every weekend, every holiday. */
     isDateDisabled?: (date: Date) => boolean;
@@ -120,6 +122,7 @@ const presetList = computed(() => calendarPresets(props.presets, props.mode, pro
       :min="min"
       :max="max"
       :max-today="maxToday"
+      :utc="utc"
       :disabled-dates="disabledDates"
       :is-date-disabled="isDateDisabled"
       :first-day-of-week="firstDayOfWeek"

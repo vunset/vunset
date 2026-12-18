@@ -645,6 +645,29 @@ describe('max-today, preset and the value modifiers', () => {
     vi.restoreAllMocks();
   });
 
+  it.each([
+    ['ahead of the local day', 1, '2026-09-24', '2026-09-25'],
+    ['behind it', -1, '2026-09-22', TODAY]
+  ])('utc takes today from UTC while it is %s', async (_, shift, today, tomorrow) => {
+    vi.spyOn(Date.prototype, 'getUTCDate').mockImplementation(function (this: Date) {
+      return this.getDate() + shift;
+    });
+    const wrapper = mountCalendar({
+      utc: true,
+      maxToday: true,
+      mode: 'range',
+      preset: 'today',
+      modelValue: [],
+      modelModifiers: { iso: true }
+    });
+    await nextTick();
+    expect(raw(wrapper)).toEqual([today, today]);
+    expect(day(wrapper, today).attributes('data-today')).toBe('');
+    expect(day(wrapper, today).attributes('data-disabled')).toBeUndefined();
+    expect(day(wrapper, tomorrow).attributes('data-disabled')).toBe('');
+    vi.restoreAllMocks();
+  });
+
   it('a preset is the starting value while uncontrolled, emitting nothing', () => {
     const wrapper = mountCalendar({ preset: 'yesterday' });
     expect(day(wrapper, '2026-09-22').attributes('data-selected')).toBe('');

@@ -276,6 +276,18 @@ describe('Datepicker', () => {
       expect(day('2026-09-24').hasAttribute('data-disabled')).toBe(true);
     });
 
+    it('follows the day when opened after midnight', async () => {
+      mountDatepicker({ maxToday: true });
+      await open();
+      expect(day('2026-09-24').hasAttribute('data-disabled')).toBe(true);
+      await open(); // the trigger toggles it shut
+
+      vi.setSystemTime(new Date(2026, 8, 24, 0, 5));
+      await open();
+      expect(day('2026-09-24').hasAttribute('data-disabled')).toBe(false);
+      expect(day('2026-09-25').hasAttribute('data-disabled')).toBe(true);
+    });
+
     it('keeps an earlier max', async () => {
       mountDatepicker({ maxToday: true, max: new Date(2026, 8, 20) });
       await open();

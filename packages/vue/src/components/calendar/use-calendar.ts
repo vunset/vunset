@@ -29,7 +29,6 @@ import {
   formatSafeISO,
   isSameDay,
   isSameMonth,
-  isToday,
   isWeekend,
   isWithin,
   monthNames,
@@ -40,6 +39,7 @@ import {
   startOfYear,
   subDays,
   toDate,
+  utcToday,
   weekDayNames,
   firstDayOfWeek as localeFirstDayOfWeek,
   DAYS_IN_WEEK,
@@ -186,6 +186,8 @@ export interface UseCalendarOptions {
   min?: MaybeRefOrGetter<DateInput>;
   max?: MaybeRefOrGetter<DateInput>;
   maxToday?: MaybeRefOrGetter<boolean | undefined>;
+  /** Today is the UTC day, for `maxToday`, the presets and the marked day. @default false */
+  utc?: MaybeRefOrGetter<boolean | undefined>;
   disabledDates?: MaybeRefOrGetter<DateInput[] | undefined>;
   isDateDisabled?: (date: Date) => boolean;
   firstDayOfWeek?: MaybeRefOrGetter<WeekDay | undefined>;
@@ -250,6 +252,7 @@ export interface UseCalendarReturn {
   /** Moves the month, year or year-page on screen, as the arrows do. */
   goto: (direction: 1 | -1) => void;
 
+  /** @internal Reads the clock again, for a calendar left mounted past midnight. */ refreshToday: () => void;
   /** @internal */ isDayDisabled: (date: Date) => boolean;
   /** @internal */ cursor: Ref<Date>;
 }
@@ -294,13 +297,22 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
   const required = () => (toValue(options.required) ?? false) || (field?.required() ?? false);
   const invalid = () => (toValue(options.invalid) ?? false) || (field?.state.value.invalid ?? false);
 
+  const clock = shallowRef(new Date());
+  const today = computed(() => (toValue(options.utc) ? utcToday(clock.value) : startOfDay(clock.value)));
+
+  function refreshToday(): void {
+    const now = new Date();
+    // Only a new day, local or UTC, is worth a render.
+    if (isSameDay(now, clock.value) && isSameDay(utcToday(now), utcToday(clock.value))) return;
+    clock.value = now;
+  }
+
   const min = computed(() => boundary(toValue(options.min)));
   const max = computed(() => {
     const given = boundary(toValue(options.max));
     if (!toValue(options.maxToday)) return given;
 
-    const today = startOfDay(new Date());
-    return given && compareDay(given, today) < 0 ? given : today;
+    return given && compareDay(given, today.value) < 0 ? given : today.value;
   });
 
   const disabledDates = computed(() => normalizeList(toValue(options.disabledDates)));
@@ -338,7 +350,7 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
 
   const cursor = ref<Date>(
     clampToBounds(
-      toDate(toValue(options.defaultMonth)) ?? selection.value[0] ?? toList(filledByPreset ?? null)[0] ?? new Date()
+      toDate(toValue(options.defaultMonth)) ?? selection.value[0] ?? toList(filledByPreset ?? null)[0] ?? today.value
     )
   ) as Ref<Date>;
 
@@ -556,6 +568,7 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
 
   function goto(direction: 1 | -1): void {
     const inside = focusInsideGrid();
+    refreshToday();
     setCursor(step(direction));
     if (inside) focusCursor();
   }
@@ -710,7 +723,7 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
       inRange: !!range && compareDay(date, range[0]) > 0 && compareDay(date, range[1]) < 0,
       preview: selecting.value && !selected && !!hovered.value && isSameDay(date, hovered.value),
       outside: !isSameMonth(date, cursor.value),
-      today: isToday(date),
+      today: isSameDay(date, today.value),
       weekend: isWeekend(date),
       disabled: isDayDisabled(date),
       highlighted: isSameDay(date, cursor.value)
@@ -763,14 +776,13 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
   }
 
   function getMonthState(month: number): CalendarMonthState {
-    const now = new Date();
     const [start, end] = pageRange(new Date(displayedYear.value, month, 1), 'day');
 
     return {
       month,
       label: months.value[month] ?? '',
       selected: month === displayedMonth.value,
-      current: month === now.getMonth() && displayedYear.value === now.getFullYear(),
+      current: month === today.value.getMonth() && displayedYear.value === today.value.getFullYear(),
       disabled: disabled() || !overlapsBounds(start, end),
       highlighted: month === displayedMonth.value
     };
@@ -798,7 +810,7 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
     return {
       year,
       selected: year === displayedYear.value,
-      current: year === new Date().getFullYear(),
+      current: year === today.value.getFullYear(),
       disabled: disabled() || !overlapsBounds(new Date(year, 0, 1), new Date(year, 11, 31)),
       highlighted: year === displayedYear.value
     };
@@ -876,7 +888,7 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
     const raw = option.range
       ? option.range()
       : isPresetKey(option.key)
-        ? presetRange(option.key, { includeToday: includeToday() })
+        ? presetRange(option.key, { includeToday: includeToday(), reference: today.value })
         : null;
 
     if (!raw) return null;
@@ -890,7 +902,7 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
       compareDay(start, end) <= 0 ? [startOfDay(start), startOfDay(end)] : [startOfDay(end), startOfDay(start)];
 
     // A built-in quarter is no use before it starts; a custom range may be meant for the future.
-    const notStarted = !option.range && QUARTERS.has(option.key) && compareDay(ordered[0], new Date()) > 0;
+    const notStarted = !option.range && QUARTERS.has(option.key) && compareDay(ordered[0], today.value) > 0;
 
     return {
       key: option.key,
@@ -995,6 +1007,7 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
     setView,
     goto,
 
+    refreshToday,
     isDayDisabled,
     cursor
   };

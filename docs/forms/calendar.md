@@ -169,6 +169,15 @@ east of Greenwich, the user's "today" hasn't started in UTC yet, so asking
 the server for it returns nothing. `.safe` asks for yesterday instead until
 UTC catches up.
 
+When the server's reports are by UTC day, use `utc` instead, which works on both
+sides of Greenwich. Today is then the UTC day for `max-today`, the presets and
+the marked day: in Chicago, the 18th can be picked from 18:00 on the 17th, when
+UTC reaches it. It needs no `.safe`.
+
+```vue
+<CalendarRoot v-model.iso="period" mode="range" preset="today" max-today utc>
+```
+
 `preset` sets the starting value from a preset. Without `v-model` it's the
 default value; with a `v-model` that starts empty, it's written once. A model
 that already holds a value is left alone.

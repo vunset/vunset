@@ -10,6 +10,7 @@ import {
   formatDate,
   formatDateRange,
   formatISO,
+  utcToday,
   formatSafeISO,
   isSameDay,
   isWithin,
@@ -347,5 +348,15 @@ describe('presetRange', () => {
 
     expect(start.getHours()).toBe(0);
     expect(startOfDay(start).getTime()).toBe(start.getTime());
+  });
+});
+
+describe('utcToday', () => {
+  it('is the UTC day, as local midnight', () => {
+    const now = new Date('2026-12-18T02:00:00Z');
+    const today = utcToday(now);
+    expect(formatISO(today)).toBe('2026-12-18');
+    expect(today.getHours()).toBe(0);
+    expect(formatISO(utcToday(new Date('2026-12-17T23:00:00Z')))).toBe('2026-12-17');
   });
 });
